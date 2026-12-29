@@ -1,3 +1,7 @@
+**Current version · V0.4** — [Motor driver and hysteresis results](#7-motor-switching-and-temperature-control-v02v04)
+
+Sections 1–6 document the original V0.1 sensor prototype and its development plan. Section 7 reports the subsequent tests.
+
 # Automatic Temperature-Controlled Fan System
 
 ## Technical Report
@@ -174,3 +178,42 @@ At the 25 °C target, ADC 153 yielded 24.71 °C. A fan programmed to turn on at 
 The reference values are intended slider settings. The final slider labels were not independently confirmed for every observation, particularly near 0 °C. Omitting that point changes MAE to 0.142 °C. The simulation cannot separate slider placement from ADC quantisation or establish physical sensor accuracy.
 
 The next prototype will test motor switching, followed by PWM speed control and hysteresis. Actual cooling and energy consumption remain untested.
+
+
+## 7. Motor switching and temperature control (V0.2–V0.4)
+
+The 30/26 °C controller changed the motor command twice during a seven-step Tinkercad test. The single threshold and the 30/28 °C controller each changed it four times. The difference came from the return to 27.15 °C between peaks.
+
+[Arduino sketch](../src/fan_control/fan_control.ino) · [21 selected serial samples](../data/fan-switching.csv)
+
+### 7.1 Motor driver test (V0.2)
+
+The TMP36 still feeds A0. Arduino D9 drives the base of an NPN transistor through 330 Ω. The emitter shares ground with the Arduino and the external 5 V supply. The collector connects to motor negative. Motor positive connects to the external positive rail. A flyback diode spans the motor with its cathode on the positive rail. The two positive supplies remain separate.
+
+In mode 0, D9 started HIGH and changed at 5, 10 and 15 seconds. The simulated motor supply displayed 79.6 mA while on and 0.00 A while off. The motor reached 0 rpm while off. A separate mode 1 observation showed 9,954 rpm while on. These are simulator readings for the motor branch.
+
+### 7.2 Reproduce the comparison (V0.3–V0.4)
+
+1. Set `mode` to 1 for a single threshold. D9 is HIGH at or above 30 °C and LOW below it.
+2. For each hysteresis run, set `mode` to 2 and set `offC` to 28.0, then 26.0 in a separate run. The fan starts off, turns on at or above 30 °C and turns off at or below the lower threshold. It retains its previous state between thresholds.
+3. Start each run below the lower threshold. Adjust the TMP36 slider to match the ADC sequence below. Read Serial Monitor at 9600 baud. Sampling occurs every 500 ms.
+4. Record the first sample at each step. Count changes between adjacent D9 values within each run, excluding startup.
+
+| Step | ADC | Reading (°C) | Single 30 | 30/28 | 30/26 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 151 | 23.73 | 0 | 0 | 0 |
+| 2 | 158 | 27.15 | 0 | 0 | 0 |
+| 3 | 164 | 30.08 | 1 | 1 | 1 |
+| 4 | 158 | 27.15 | 0 | 0 | 1 |
+| 5 | 164 | 30.08 | 1 | 1 | 1 |
+| 6 | 158 | 27.15 | 0 | 0 | 1 |
+| 7 | 151 | 23.73 | 0 | 0 | 0 |
+| **Changes** | | | **4** | **4** | **2** |
+
+In the CSV, ms counts milliseconds from each simulation start. V and C come from the ADC reading. D9 records the software command (1 for HIGH, 0 for LOW). In mode 1 the two threshold columns both show 30 to denote zero band width. The sketch uses only the upper threshold in that mode.
+
+### 7.3 Why the wider band helped
+
+At steps 2 and 4 the sensor reported the same temperature. The 30/26 °C controller stayed off at step 2 because it had started cold. At step 4 it stayed on because it had crossed 30 °C. The 28 °C lower threshold switched it off at that point, so the narrower band offered no improvement on this trace.
+
+The wider band reduced command changes by 50% in this sequence and kept the motor powered longer between peaks. The slider was moved manually and dwell times differed. This test does not establish a switching rate, spontaneous sensor noise, energy savings or cooling performance. The next test will vary PWM duty cycle and record motor speed and supply current.
