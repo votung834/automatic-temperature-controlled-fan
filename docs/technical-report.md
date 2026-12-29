@@ -1,4 +1,6 @@
-**Current version · V0.4** — [Motor driver and hysteresis results](#7-motor-switching-and-temperature-control-v02v04)
+**Current version · V0.5** — [PWM controller](../src/fan_pwm/fan_pwm.ino) · [Motor readings](../data/pwm-motor.csv) · [Automatic control log](../data/pwm-temperature.csv)
+
+See section 8 for variable speed control with hysteresis.
 
 Sections 1–6 document the original V0.1 sensor prototype and its development plan. Section 7 reports the subsequent tests.
 
@@ -217,3 +219,40 @@ In the CSV, ms counts milliseconds from each simulation start. V and C come from
 At steps 2 and 4 the sensor reported the same temperature. The 30/26 °C controller stayed off at step 2 because it had started cold. At step 4 it stayed on because it had crossed 30 °C. The 28 °C lower threshold switched it off at that point, so the narrower band offered no improvement on this trace.
 
 The wider band reduced command changes by 50% in this sequence and kept the motor powered longer between peaks. The slider was moved manually and dwell times differed. This test does not establish a switching rate, spontaneous sensor noise, energy savings or cooling performance. The next test will vary PWM duty cycle and record motor speed and supply current.
+
+
+## 8. Variable speed control (V0.5)
+
+### 8.1 How PWM changed the motor response
+
+| D9 command | Nominal duty | Speed (rpm) | Current (mA) | Input (mW) |
+|---:|---:|---:|---:|---:|
+| 0 | 0.00% | 0 | 0.0 | 0.0 |
+| 64 | 25.10% | 2,606 | 20.3 | 101.5 |
+| 128 | 50.20% | 4,884 | 39.6 | 198.0 |
+| 191 | 74.90% | 7,267 | 59.1 | 295.5 |
+| 255 | 100.00% | 9,954 | 79.6 | 398.0 |
+
+The DC motor started from rest at 64, the lowest nonzero command tested. At 128 the simulator displayed 49.1% of full speed and the supply delivered approximately 49.7% of the full-speed input power. Both speed and current increased at every step.
+
+Use the V0.2 wiring in section 7.1 and the [PWM sketch](../src/fan_pwm/fan_pwm.ino). Set `sweep = true` and start a new simulation. The sketch repeats five 15-second steps. Read rpm from the motor and current from the external 5.00 V supply. The [motor CSV](../data/pwm-motor.csv) includes the simulator clock for each observation. The first four readings came from the sweep. The code panel obscured the motor at full duty, so the 255 reading came from the automatic run at 40.82 °C. The clock resets between runs.
+
+Nominal duty (%) = 100 × command / 255. Estimated branch input (mW) = 5.00 V × displayed supply current (mA). These are individual display readings. They exclude the Arduino supply and do not measure shaft power, airflow or energy saved over time.
+
+### 8.2 Temperature response and hysteresis
+
+Set `sweep = false` and open Serial Monitor at 9600 baud. Move the TMP36 slider from below 26 °C through 30 °C to above 40 °C, then back down. Compare ms, ADC, temperature and PWM with the [13 selected samples](../data/pwm-temperature.csv). The slider briefly passed 37.89 °C during adjustment at 30,511 ms. The log retains that sample.
+
+The fan starts off. A reading of at least 30 °C enables it. While enabled the command rises linearly from 64 at 30 °C to 255 at 40 °C, rounded to the nearest integer and limited to that range. At or below 26 °C the output returns to zero. The 40 °C endpoint is a design choice. The test does not establish a minimum reliable startup duty for physical hardware.
+
+| Time (ms) | Temperature (°C) | PWM | Observation |
+|---:|---:|---:|---|
+| 12,849 | 27.15 | 0 | Below the turn-on threshold |
+| 13,604 | 30.08 | 65 | Fan enabled |
+| 15,118 | 35.94 | 177 | Partial speed command |
+| 16,632 | 40.82 | 255 | Upper limit |
+| 30,763 | 27.15 | 64 | Still enabled after cooling |
+| 31,519 | 23.73 | 0 | Fan disabled |
+| 32,276 | 27.15 | 0 | Still off after reheating |
+
+At 27.15 °C the same ADC count of 158 produced different commands depending on the previous state. This confirms that the controller retained hysteresis after adding PWM. The test used manual temperature inputs in Tinkercad. It did not model how the motor changes ambient temperature.
