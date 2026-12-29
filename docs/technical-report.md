@@ -67,6 +67,12 @@ processing stages.
 A common ground was established between the Arduino
 and the temperature sensor to provide a shared voltage
 reference.
+### Circuit Implementation
+
+![TMP36 Circuit Design](../src/temperature_sensor/images/temperature-sensor-circuit.png)
+
+*Figure 1. Arduino Uno R3 and TMP36 temperature sensor
+circuit implemented in Tinkercad Circuits.*
 
 ### 4.3 Sensor Operating Principle
 
@@ -128,7 +134,11 @@ The TMP36 sensor was set to 25°C in Tinkercad.
 | Calculated output voltage | 0.747 V |
 | Calculated temperature | 24.71°C |
 | Absolute error | 0.29°C |
+![Simulation Output](../src/temperature_sensor/images/temperature-sensor-output.png)
 
+*Figure 2. Simulation output showing ADC readings,
+calculated voltage and measured temperature at a
+reference temperature of 25°C.*
 ### 5.2 Preliminary Discussion
 
 The initial ADC reading was consistent with the
