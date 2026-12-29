@@ -134,36 +134,43 @@ The TMP36 sensor was set to 25°C in Tinkercad.
 | Calculated output voltage | 0.747 V |
 | Calculated temperature | 24.71°C |
 | Absolute error | 0.29°C |
+
 ![Simulation Output](../src/temperature_sensor/images/temperature-sensor-output.png)
 
 *Figure 2. Simulation output showing ADC readings,
 calculated voltage and measured temperature at a
 reference temperature of 25°C.*
-### 5.2 Preliminary Discussion
+### 5.2 Results across 11 temperature targets
 
-The initial ADC reading was consistent with the
-expected sensor output at 25°C.
+I compared one displayed reading per nominal target from 0 to 50 °C in 5 °C steps. The [Python script](../analysis/temperature.py) verified that all 11 ADC counts produced the recorded voltages and temperatures within display rounding. The code calculated temperature from the full voltage before rounding it for display.
 
-The difference between the reference temperature
-and the calculated temperature is consistent with
-the finite resolution of the ADC.
+| Metric | Result |
+|---|---:|
+| Mean absolute error | 0.147 °C |
+| Root mean square error | 0.169 °C |
+| Mean signed error (reading minus target) | −0.071 °C |
+| Largest absolute error | 0.29 °C at 25 °C |
 
-Further testing across a wider temperature range
-is required to evaluate measurement performance.
+![Temperature readings and targets](../results/temperature.png)
 
-## 6. Limitations and Future Work
+*Figure 3. The readings track the target line closely over the tested range.*
 
-The current implementation has been tested in a
-simulation environment only.
+![ADC response and fitted line](../results/adc.png)
 
-Physical sensor tolerances, electrical noise,
-motor behaviour and actual energy consumption
-have not yet been experimentally evaluated.
+*Figure 4. The fitted slope of 2.045 counts per °C is close to the nominal 2.048 counts per °C.*
 
-Future development will focus on:
+![Absolute error by target](../results/absolute-error.png)
 
-- Temperature measurement across multiple test points.
-- DC motor driver circuit design.
-- PWM-based motor speed control.
-- Hysteresis implementation.
-- System performance evaluation.
+*Figure 5. The largest differences occurred at 25 °C and 45 °C.*
+
+### 5.3 What happens at the fan threshold?
+
+At the 25 °C target, ADC 153 yielded 24.71 °C. A fan programmed to turn on at a reading of 25 °C would stay off. The next count, 154, corresponds to 25.20 °C. This makes the two adjacent counts useful test cases for the controller.
+
+[Source data](../data/temperature-test.csv) · [Per-target errors](../results/temperature-errors.csv) · [Methods and sensitivity check](temperature-analysis.md)
+
+## 6. Limitations and future work
+
+The reference values are intended slider settings. The final slider labels were not independently confirmed for every observation, particularly near 0 °C. Omitting that point changes MAE to 0.142 °C. The simulation cannot separate slider placement from ADC quantisation or establish physical sensor accuracy.
+
+The next prototype will test motor switching, followed by PWM speed control and hysteresis. Actual cooling and energy consumption remain untested.
