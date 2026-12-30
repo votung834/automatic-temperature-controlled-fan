@@ -1,6 +1,19 @@
 # Automatic Temperature-Controlled Fan System
 
-**V0.5 · Variable speed control in Tinkercad**  
+**V1.0 · Final evaluation in Tinkercad**
+
+At 27.15 °C, should the fan run? In the final controller it stays off while warming up and runs at PWM 64 while cooling down after crossing 30 °C. The controller remembers whether the fan was already running.
+
+On the same seven temperature steps, a single 30 °C threshold and a 30/28 °C band both produced four on/off transitions. Each dip to 27.15 °C crossed the 28 °C cutoff. Lowering the cutoff to 26 °C avoided one stop and restart, **reducing transitions from four to two**. The fan stayed powered longer. This test does not establish energy savings.
+
+![Fan state for three controllers over seven simulated temperature steps](results/switching.svg)
+
+[Technical report](docs/technical-report.md) · [Motor speed and input power](results/pwm-response.svg) · [Evaluation script](analysis/evaluate.py)
+
+Run `python3 analysis/evaluate.py` from the repository root with Python 3.8+ to check the recorded data and regenerate both charts. The script uses only the standard library.
+
+## V0.5 · Variable speed firmware
+
 Arduino Uno R3 · TMP36 · NPN motor driver · Arduino C++ · Python
 
 The Arduino turns the simulated fan on at 30 °C, increases the PWM command up to full duty at 40 °C and turns it off at 26 °C. Keeping separate on and off thresholds prevents repeated switching when the reading dips just below 30 °C.
