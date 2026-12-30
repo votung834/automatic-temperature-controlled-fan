@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 475" width="1040" height="475">
+<rect width="1040" height="475" fill="#ffffff"/>
+<g font-family="Arial, sans-serif">
+<text x="36" y="46" font-size="29" fill="#19344a" font-weight="700" text-anchor="start">Speed and supply input rose with PWM</text>
+<text x="36" y="79" font-size="18" fill="#19344a" font-weight="400" text-anchor="start">Rows show the D9 command on a 0–255 scale. Input power uses 5.00 V × displayed current.</text>
+<text x="36" y="132" font-size="20" fill="#213e65" font-weight="700" text-anchor="start">Motor speed (rpm)</text>
+<text x="36" y="176" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">0</text>
+<rect x="84" y="156" width="300" height="26" fill="#edf2f5"/>
+<rect x="84" y="156" width="0.00" height="26" fill="#213e65"/>
+<text x="400" y="176" font-size="18" fill="#213e65" font-weight="700" text-anchor="start">0</text>
+<text x="36" y="227" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">64</text>
+<rect x="84" y="207" width="300" height="26" fill="#edf2f5"/>
+<rect x="84" y="207" width="78.18" height="26" fill="#213e65"/>
+<text x="400" y="227" font-size="18" fill="#213e65" font-weight="700" text-anchor="start">2,606</text>
+<text x="36" y="278" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">128</text>
+<rect x="84" y="258" width="300" height="26" fill="#edf2f5"/>
+<rect x="84" y="258" width="146.52" height="26" fill="#213e65"/>
+<text x="400" y="278" font-size="18" fill="#213e65" font-weight="700" text-anchor="start">4,884</text>
+<text x="36" y="329" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">191</text>
+<rect x="84" y="309" width="300" height="26" fill="#edf2f5"/>
+<rect x="84" y="309" width="218.01" height="26" fill="#213e65"/>
+<text x="400" y="329" font-size="18" fill="#213e65" font-weight="700" text-anchor="start">7,267</text>
+<text x="36" y="380" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">255</text>
+<rect x="84" y="360" width="300" height="26" fill="#edf2f5"/>
+<rect x="84" y="360" width="298.62" height="26" fill="#213e65"/>
+<text x="400" y="380" font-size="18" fill="#213e65" font-weight="700" text-anchor="start">9,954</text>
+<text x="553" y="132" font-size="20" fill="#006c68" font-weight="700" text-anchor="start">Supply input (mW)</text>
+<text x="553" y="176" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">0</text>
+<rect x="601" y="156" width="300" height="26" fill="#edf2f5"/>
+<rect x="601" y="156" width="0.00" height="26" fill="#006c68"/>
+<text x="917" y="176" font-size="18" fill="#006c68" font-weight="700" text-anchor="start">0.0</text>
+<text x="553" y="227" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">64</text>
+<rect x="601" y="207" width="300" height="26" fill="#edf2f5"/>
+<rect x="601" y="207" width="76.12" height="26" fill="#006c68"/>
+<text x="917" y="227" font-size="18" fill="#006c68" font-weight="700" text-anchor="start">101.5</text>
+<text x="553" y="278" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">128</text>
+<rect x="601" y="258" width="300" height="26" fill="#edf2f5"/>
+<rect x="601" y="258" width="148.50" height="26" fill="#006c68"/>
+<text x="917" y="278" font-size="18" fill="#006c68" font-weight="700" text-anchor="start">198.0</text>
+<text x="553" y="329" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">191</text>
+<rect x="601" y="309" width="300" height="26" fill="#edf2f5"/>
+<rect x="601" y="309" width="221.62" height="26" fill="#006c68"/>
+<text x="917" y="329" font-size="18" fill="#006c68" font-weight="700" text-anchor="start">295.5</text>
+<text x="553" y="380" font-size="17" fill="#213e65" font-weight="700" text-anchor="start">255</text>
+<rect x="601" y="360" width="300" height="26" fill="#edf2f5"/>
+<rect x="601" y="360" width="298.50" height="26" fill="#006c68"/>
+<text x="917" y="380" font-size="18" fill="#006c68" font-weight="700" text-anchor="start">398.0</text>
+<text x="36" y="449" font-size="16" fill="#485d70" font-weight="400" text-anchor="start">One Tinkercad observation per command. The 255 reading came from the automatic run.</text>
+</g></svg>
