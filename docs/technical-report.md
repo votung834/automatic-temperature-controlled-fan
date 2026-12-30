@@ -1,4 +1,6 @@
-**Current version · V0.5** — [PWM controller](../src/fan_pwm/fan_pwm.ino) · [Motor readings](../data/pwm-motor.csv) · [Automatic control log](../data/pwm-temperature.csv)
+**V1.0 · Final simulation evaluation** — [Run the analysis](../analysis/evaluate.py) · [PWM controller](../src/fan_pwm/fan_pwm.ino) · [Motor readings](../data/pwm-motor.csv) · [Automatic control log](../data/pwm-temperature.csv)
+
+Section 9 evaluates the control logic and explains what remains untested. The final evaluation uses the V0.5 firmware unchanged.
 
 See section 8 for variable speed control with hysteresis.
 
@@ -256,3 +258,40 @@ The fan starts off. A reading of at least 30 °C enables it. While enabled the c
 | 32,276 | 27.15 | 0 | Still off after reheating |
 
 At 27.15 °C the same ADC count of 158 produced different commands depending on the previous state. This confirms that the controller retained hysteresis after adding PWM. The test used manual temperature inputs in Tinkercad. It did not model how the motor changes ambient temperature.
+
+
+## 9. Final evaluation (V1.0)
+
+### 9.1 Which controller should the simulation use?
+
+The final design keeps the 30/26 °C hysteresis band and adds temperature-dependent PWM. The most informative reading was 27.15 °C. It fell below the 28 °C turn-off threshold between peaks, so a 2 °C band made exactly as many changes as the single threshold. The 4 °C band kept the motor running across the dip and avoided one stop and one restart.
+
+![Three controllers produce four, four and two D9 changes on seven common steps](../results/switching.svg)
+
+The wider band reduced transitions from four to two on this sequence. It also kept the motor powered longer. The manual slider movements had different dwell times, so these counts cannot establish an energy saving or a switching frequency. The 4 °C band is a tested choice for this input, not an optimum for all environments.
+
+### 9.2 Did speed control preserve the switching behaviour?
+
+A Python replay of the selected ADC samples reproduced all 13 recorded PWM commands. At ADC 158 (27.15 °C), the output was 0 while warming, 64 while cooling from above 30 °C, and 0 after passing the lower threshold and warming again. This verifies state retention for the recorded sequence. The replay uses the same control rule as the sketch and cannot detect every modelling error.
+
+![Simulated motor speed and estimated external supply input at five commands](../results/pwm-response.svg)
+
+At command 128, speed was 49.1% of the full-duty reading and motor branch input was 49.7% of the full-duty estimate. With one observation per command and no airflow measurement, these data support a speed comparison only. Testing cooling efficiency would require a defined thermal load, matched temperature profiles and energy measurements over time.
+
+### 9.3 What happens at the ADC boundaries?
+
+One count spans 0.48828125 °C under the assumed 5 V reference. The controller uses the unrounded temperature. The following are calculated cases from the Python model, separate from the Tinkercad observations.
+
+| Prior state | ADC pair | Calculated °C | PWM commands | Interpretation |
+|---|---|---|---|---|
+| On | 155 / 156 | 25.68 / 26.17 | 0 / 64 | Turn off or stay at minimum |
+| Off | 163 / 164 | 29.59 / 30.08 | 0 / 65 | Stay off or start |
+| On | 184 / 185 | 39.84 / 40.33 | 252 / 255 | Approach or reach full duty |
+
+The first count above the start threshold produces 65 because the ramp begins at 30 °C and ADC 164 is slightly above it. The minimum command of 64 still applies during cooldown inside the band.
+
+### 9.4 Reproduce the evaluation
+
+From the repository root, run `python3 analysis/evaluate.py` with Python 3.8 or newer. The [script](../analysis/evaluate.py) uses the standard library. It reads the four CSV files in [data](../data/), checks 11 sensor readings, 21 switching samples, five motor observations and 13 automatic commands, then tests six calculated boundary cases. It regenerates both SVG figures in [results](../results/).
+
+The sensor data give a mean absolute difference of 0.147 °C and a root mean square difference of 0.169 °C against nominal slider targets. These values describe simulation agreement. Physical sensor accuracy, startup under mechanical load and cooling performance remain open questions.
